@@ -86,6 +86,9 @@ esptool.py -c esp32s3 -b 460800 write_flash --flash_mode dio --flash_size 8MB --
 
 # ES3C28P
 esptool.py -c esp32s3 -b 460800 write_flash --flash_mode dio --flash_size 8MB --flash_freq 80m 0x0 firmware/Area512ES3C28P.bin
+
+# ESP32-2432S028
+esptool.py -c esp32 -b 460800 write_flash --flash_mode dio --flash_size 4MB --flash_freq 40m 0x0 firmware/Area5122432S028.bin
 ```
 
 - Insert a FAT32-formatted microSD card into the Cardputer (it is used to store app data).
@@ -172,6 +175,13 @@ For the ES3C28P:
 ```sh
 rake build:es3c28p
 idf.py -B build/es3c28p flash
+```
+
+For the ESP32-2432S028:
+
+```sh
+rake build:2432s028
+idf.py -B build/2432s028 flash
 ```
 
 ## T-Deck Plus Keymap
