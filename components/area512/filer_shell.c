@@ -50,6 +50,7 @@
 typedef struct {
   int action;
   char target_path[CURRENT_DIRECTORY_MAX];
+  int is_next_app;
 } ActionTaskRequest;
 
 static ActionTaskRequest s_action_task_request;
@@ -704,9 +705,17 @@ compile_all(const char *directory_path, char *message, int message_size) {
 // Run
 // -----------------------------------------------------------------------------
 
+static void
+reset_console_and_fill_screen_unless_next_app(void) {
+  if (s_action_task_request.is_next_app)
+    area512_console_reset_keeping_screen();
+  else
+    area512_console_reset();
+}
+
 static SandboxState *
 start_ruby_app(const char *label) {
-  area512_console_reset();
+  reset_console_and_fill_screen_unless_next_app();
   area512_init_arena();
   area512_open_ruby_vm();
   area512_run_environment_task();
@@ -835,7 +844,7 @@ run_mpy(
   int message_size
 ) {
 
-  area512_console_reset();
+  reset_console_and_fill_screen_unless_next_app();
 
   int run_result =
     area512_micropython_run_python_bytecode_file(
@@ -865,7 +874,7 @@ run_python_manifest(
   int message_size
 ) {
 
-  area512_console_reset();
+  reset_console_and_fill_screen_unless_next_app();
 
   int run_result =
     area512_micropython_run_python_manifest(
@@ -2050,13 +2059,19 @@ run_filer_task(void *task_parameter) {
   }
 
   s_action_task_request.action = ACTION_NONE;
-  build_entries(filer);
+
+  int next_app_action = take_next_app_action(filer);
+
+  if (next_app_action == ACTION_NONE)
+    build_entries(filer);
 
   int is_readme_shown = 0;
 
   for (;;) {
-    int action = take_next_app_action(filer);
+    int action = next_app_action;
     int is_next_app = action != ACTION_NONE;
+
+    next_app_action = ACTION_NONE;
 
     if (is_next_app) {
       area512_filer_prepare_next_app(filer);
@@ -2179,6 +2194,7 @@ run_filer_task(void *task_parameter) {
     case ACTION_EDIT:
     case ACTION_VIEW_MARKDOWN:
       s_action_task_request.action = action;
+      s_action_task_request.is_next_app = is_next_app;
 
       snprintf(
         s_action_task_request.target_path,
