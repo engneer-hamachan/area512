@@ -25,7 +25,7 @@ class QuaternarySprite
   # Sprite height in pixels
   def height: () -> Integer
 
-  # Fill the whole sprite with a *_COLOR_INDEX constant
+  # Fill the whole sprite with a palette index (0..15)
   def fill: (Integer color_index) -> QuaternarySprite
 
   # Draw a single pixel (x, y, color_index)
@@ -49,8 +49,11 @@ class QuaternarySprite
   # Draw text at (x, y, str, color_index); efont supports Japanese
   def text: (Integer x, Integer y, String string, Integer color_index) -> QuaternarySprite
 
-  # Transfer the sprite to the screen at (x, y); optional 3rd arg is a transparent *_COLOR_INDEX constant
+  # Transfer the sprite to the screen at (x, y); optional 3rd arg is a transparent palette index
   def push: (Integer x, Integer y, ?Integer transparent_color_index) -> QuaternarySprite
+
+  # Set the palette color at color_index (0..15) to an RGB888 color
+  def set_palette_color: (Integer color_index, Integer color) -> QuaternarySprite
 
   # Free the sprite buffer immediately
   def delete: () -> nil

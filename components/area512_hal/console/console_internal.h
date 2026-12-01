@@ -12,3 +12,4 @@ extern "C" void area512_keymap_load(void);
 bool keyboard_init(void);
 void keyboard_poll(void);
 void area512_bluetooth_poll_keyboard(void);
+void area512_bluetooth_release_if_unconnected_timed_out(void);

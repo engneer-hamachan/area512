@@ -32,6 +32,7 @@ area512_console_poll(void) {
     keyboard_poll();
 
   area512_bluetooth_poll_keyboard();
+  area512_bluetooth_release_if_unconnected_timed_out();
 }
 
 extern "C" int
