@@ -502,6 +502,20 @@ area512_quaternary_sprite_new_with_font_size(
 }
 
 void
+area512_sprite_set_palette_color(
+  void *sprite_handle,
+  uint32_t color_index,
+  uint32_t color
+) {
+
+  if (sprite_handle == nullptr)
+    return;
+
+  static_cast<lgfx::v1::LGFX_Sprite *>(sprite_handle)
+    ->setPaletteColor(color_index, color);
+}
+
+void
 area512_sprite_set_font_size(void *p, int font_size) {
   if (p == nullptr)
     return;

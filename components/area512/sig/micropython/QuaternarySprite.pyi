@@ -34,7 +34,7 @@ class QuaternarySprite:
 
     def fill(self, color_index: int) -> None:
         """
-        Fill the whole sprite with a *_COLOR_INDEX constant.
+        Fill the whole sprite with a palette index (0..15).
         """
         ...
 
@@ -83,6 +83,12 @@ class QuaternarySprite:
     def push(self, x: int, y: int, transparent_color_index: int | None = None, /) -> None:
         """
         Transfer the sprite to the screen at (x, y); the optional 3rd argument
-        is a transparent *_COLOR_INDEX constant.
+        is a transparent palette index.
+        """
+        ...
+
+    def set_palette_color(self, color_index: int, color: int) -> None:
+        """
+        Set the palette color at color_index (0..15) to an RGB888 color.
         """
         ...

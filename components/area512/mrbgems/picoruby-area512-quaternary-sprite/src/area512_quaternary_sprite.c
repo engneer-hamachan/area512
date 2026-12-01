@@ -64,7 +64,7 @@ fetch_color_index_or_raise(
     mrbc_raise(
       virtual_machine,
       MRBC_CLASS(ArgumentError),
-      "expected a QuaternarySprite color index constant"
+      "color index must be 0 to 15"
     );
 
     return AREA512_QUATERNARY_SPRITE_BACKGROUND_COLOR_INDEX;
@@ -346,6 +346,23 @@ push_sprite(mrbc_vm *virtual_machine, mrbc_value *v, int argument_count) {
 }
 
 static void
+set_sprite_palette_color(
+  mrbc_vm *virtual_machine,
+  mrbc_value *v,
+  int argument_count
+) {
+
+  if (!ensure_argument_count_or_raise(virtual_machine, argument_count, 2))
+    return;
+
+  area512_sprite_set_palette_color(
+    fetch_sprite_handle(v),
+    fetch_color_index_or_raise(virtual_machine, v, 1),
+    fetch_integer_or_raise(virtual_machine, v, 2)
+  );
+}
+
+static void
 define_color_index_constant(
   mrbc_class *sprite_class,
   const char *name,
@@ -432,6 +449,13 @@ mrbc_area512_quaternary_sprite_init(mrbc_vm *virtual_machine) {
 
   mrbc_define_method(virtual_machine, sprite_class, "text", draw_sprite_text);
   mrbc_define_method(virtual_machine, sprite_class, "push", push_sprite);
+
+  mrbc_define_method(
+    virtual_machine,
+    sprite_class,
+    "set_palette_color",
+    set_sprite_palette_color
+  );
 
   define_color_index_constant(
     sprite_class,

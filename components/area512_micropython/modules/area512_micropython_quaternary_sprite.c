@@ -49,7 +49,7 @@ fetch_color_index_or_raise(mp_obj_t color_index_object) {
   if (color_index < 0 || color_index >= AREA512_QUATERNARY_SPRITE_COLOR_COUNT)
     mp_raise_msg(
       &mp_type_ValueError,
-      MP_ERROR_TEXT("expected a QuaternarySprite color index constant")
+      MP_ERROR_TEXT("color index must be 0 to 15")
     );
 
   return (uint32_t)color_index;
@@ -323,6 +323,26 @@ static MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(
   push_sprite
 );
 
+static mp_obj_t
+set_sprite_palette_color(
+  mp_obj_t sprite_object,
+  mp_obj_t color_index_object,
+  mp_obj_t color_object
+) {
+
+  area512_sprite_set_palette_color(
+    fetch_sprite_handle_or_raise(sprite_object),
+    fetch_color_index_or_raise(color_index_object),
+    mp_obj_get_int(color_object)
+  );
+
+  return mp_const_none;
+}
+static MP_DEFINE_CONST_FUN_OBJ_3(
+  set_sprite_palette_color_callable,
+  set_sprite_palette_color
+);
+
 static const mp_rom_map_elem_t sprite_locals_table[] = {
   {MP_ROM_QSTR(MP_QSTR_delete), MP_ROM_PTR(&delete_sprite_callable)},
   {MP_ROM_QSTR(MP_QSTR___del__), MP_ROM_PTR(&delete_sprite_callable)},
@@ -337,6 +357,10 @@ static const mp_rom_map_elem_t sprite_locals_table[] = {
   {MP_ROM_QSTR(MP_QSTR_fill_circle), MP_ROM_PTR(&fill_sprite_circle_callable)},
   {MP_ROM_QSTR(MP_QSTR_text), MP_ROM_PTR(&draw_sprite_text_callable)},
   {MP_ROM_QSTR(MP_QSTR_push), MP_ROM_PTR(&push_sprite_callable)},
+  {
+    MP_ROM_QSTR(MP_QSTR_set_palette_color),
+    MP_ROM_PTR(&set_sprite_palette_color_callable),
+  },
   {
     MP_ROM_QSTR(MP_QSTR_BACKGROUND_COLOR_INDEX),
     MP_ROM_INT(AREA512_QUATERNARY_SPRITE_BACKGROUND_COLOR_INDEX),
