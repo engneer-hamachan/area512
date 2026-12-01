@@ -60,3 +60,7 @@ area512_bluetooth_pairing_failure_message(void) {
 void
 area512_bluetooth_poll_keyboard(void) {
 }
+
+void
+area512_bluetooth_release_if_unconnected_timed_out(void) {
+}
