@@ -43,6 +43,17 @@ def remove_sdkconfig_older_than_defaults(
   rm_f sdkconfig_path
 end
 
+def build_2432s028_firmware(build_directory_name, revision_option_name)
+  remove_sdkconfig_older_than_defaults(
+    File.join(IDF_BUILD_DIR, build_directory_name, "sdkconfig"),
+    [IDF_SDKCONFIG_DEFAULTS, IDF_2432S028_SDKCONFIG_DEFAULTS]
+  )
+  idf_py "-B build/#{build_directory_name} -DSDKCONFIG=build/#{build_directory_name}/sdkconfig -DIDF_TARGET=esp32 " \
+         "'-DSDKCONFIG_DEFAULTS=sdkconfig.defaults;sdkconfig.defaults.2432s028' " \
+         "-DAREA512_CARDPUTER_V11=OFF -DAREA512_EXT_DISPLAY=OFF -DAREA512_CAPTFT_ILI9341=OFF " \
+         "-DAREA512_TDECK=OFF -DAREA512_CYD=ON -DAREA512_CYD_2432S028=ON -D#{revision_option_name}=ON build"
+end
+
 # load build systems
 require "mruby/core_ext"
 require "mruby/build"
@@ -127,16 +138,19 @@ namespace :build do
            "-DAREA512_TDECK=OFF -DAREA512_CYD=ON -DAREA512_CYD_ES3C28P=ON build"
   end
 
-  desc "Build the ESP32-2432S028 (CYD) firmware with windows and a touch keyboard"
-  task :"2432s028" => :gendb_cyd do
-    remove_sdkconfig_older_than_defaults(
-      File.join(IDF_BUILD_DIR, "2432s028/sdkconfig"),
-      [IDF_SDKCONFIG_DEFAULTS, IDF_2432S028_SDKCONFIG_DEFAULTS]
-    )
-    idf_py "-B build/2432s028 -DSDKCONFIG=build/2432s028/sdkconfig -DIDF_TARGET=esp32 " \
-           "'-DSDKCONFIG_DEFAULTS=sdkconfig.defaults;sdkconfig.defaults.2432s028' " \
-           "-DAREA512_CARDPUTER_V11=OFF -DAREA512_EXT_DISPLAY=OFF -DAREA512_CAPTFT_ILI9341=OFF " \
-           "-DAREA512_TDECK=OFF -DAREA512_CYD=ON -DAREA512_CYD_2432S028=ON build"
+  desc "Build the ESP32-2432S028R (CYD, ILI9341) firmware with windows and a touch keyboard"
+  task :"2432s028r" => :gendb_cyd do
+    build_2432s028_firmware("2432s028r", "AREA512_CYD_2432S028R")
+  end
+
+  desc "Build the ESP32-2432S028Rv2 (CYD, inverted ILI9341) firmware with windows and a touch keyboard"
+  task :"2432s028rv2" => :gendb_cyd do
+    build_2432s028_firmware("2432s028rv2", "AREA512_CYD_2432S028RV2")
+  end
+
+  desc "Build the ESP32-2432S028Rv3 (CYD, ST7789) firmware with windows and a touch keyboard"
+  task :"2432s028rv3" => :gendb_cyd do
+    build_2432s028_firmware("2432s028rv3", "AREA512_CYD_2432S028RV3")
   end
 end
 

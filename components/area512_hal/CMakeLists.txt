@@ -127,6 +127,14 @@ if(AREA512_CYD)
       console/system_metrics.cpp
       PROPERTIES COMPILE_DEFINITIONS "AREA512_CYD_2432S028"
     )
+
+    if(AREA512_CYD_2432S028R)
+      set_property(SOURCE cyd/gfx/area512_display.cpp APPEND PROPERTY COMPILE_DEFINITIONS "AREA512_CYD_2432S028R")
+    elseif(AREA512_CYD_2432S028RV2)
+      set_property(SOURCE cyd/gfx/area512_display.cpp APPEND PROPERTY COMPILE_DEFINITIONS "AREA512_CYD_2432S028RV2")
+    elseif(AREA512_CYD_2432S028RV3)
+      set_property(SOURCE cyd/gfx/area512_display.cpp APPEND PROPERTY COMPILE_DEFINITIONS "AREA512_CYD_2432S028RV3")
+    endif()
   endif()
 endif()
 

@@ -16,9 +16,12 @@
 #include <lgfx/v1/touch/Touch_FT5x06.hpp>
 
 #include "Panel_ILI9341.hpp"
-#elif defined(AREA512_CYD_2432S028)
+#elif defined(AREA512_CYD_2432S028RV3)
 #include <lgfx/v1/panel/Panel_ST7789.hpp>
 
+#include "Touch_XPT2046.hpp"
+#elif defined(AREA512_CYD_2432S028R) || defined(AREA512_CYD_2432S028RV2)
+#include "Panel_ILI9341.hpp"
 #include "Touch_XPT2046.hpp"
 #endif
 
@@ -38,6 +41,7 @@ static constexpr int PIN_RST = -1;
 static constexpr int PIN_BACKLIGHT = 45;
 static constexpr uint32_t BACKLIGHT_PWM_FREQUENCY = 44100;
 static constexpr bool PANEL_INVERT = true;
+static constexpr int PANEL_OFFSET_ROTATION = 0;
 
 static constexpr int TOUCH_I2C_PORT = 1;
 static constexpr int PIN_TOUCH_SDA = 16;
@@ -53,7 +57,18 @@ static constexpr int PIN_CS = 15;
 static constexpr int PIN_RST = -1;
 static constexpr int PIN_BACKLIGHT = 21;
 static constexpr uint32_t BACKLIGHT_PWM_FREQUENCY = 44100;
+#if defined(AREA512_CYD_2432S028RV2)
+static constexpr bool PANEL_INVERT = true;
+#else
 static constexpr bool PANEL_INVERT = false;
+#endif
+#if defined(AREA512_CYD_2432S028RV3)
+static constexpr int PANEL_OFFSET_ROTATION = 0;
+static constexpr int TOUCH_OFFSET_ROTATION = 4;
+#else
+static constexpr int PANEL_OFFSET_ROTATION = 2;
+static constexpr int TOUCH_OFFSET_ROTATION = 6;
+#endif
 
 static constexpr int PIN_TOUCH_SCLK = 25;
 static constexpr int PIN_TOUCH_MOSI = 32;
@@ -71,8 +86,11 @@ static lgfx::Light_PWM s_light;
 #if defined(AREA512_CYD_ES3C28P)
 static lgfx::Panel_ILI9341 s_panel;
 static lgfx::Touch_FT5x06 s_touch;
-#elif defined(AREA512_CYD_2432S028)
+#elif defined(AREA512_CYD_2432S028RV3)
 static lgfx::Panel_ST7789 s_panel;
+static lgfx::Touch_XPT2046 s_touch;
+#elif defined(AREA512_CYD_2432S028R) || defined(AREA512_CYD_2432S028RV2)
+static lgfx::Panel_ILI9341 s_panel;
 static lgfx::Touch_XPT2046 s_touch;
 #endif
 static lgfx::LGFX_Device s_external_display;
@@ -104,6 +122,7 @@ configure_panel(void) {
   config.panel_height = PANEL_HEIGHT;
   config.offset_x = 0;
   config.offset_y = 0;
+  config.offset_rotation = PANEL_OFFSET_ROTATION;
   config.invert = PANEL_INVERT;
   config.rgb_order = false;
   config.readable = false;
@@ -136,7 +155,7 @@ configure_panel(void) {
   touch_config.x_max = TOUCH_RAW_X_MAX;
   touch_config.y_min = TOUCH_RAW_Y_MIN;
   touch_config.y_max = TOUCH_RAW_Y_MAX;
-  touch_config.offset_rotation = 4;
+  touch_config.offset_rotation = TOUCH_OFFSET_ROTATION;
   touch_config.pin_int = PIN_TOUCH_INT;
   touch_config.bus_shared = false;
   touch_config.pin_sclk = PIN_TOUCH_SCLK;

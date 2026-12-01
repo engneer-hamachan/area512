@@ -87,8 +87,14 @@ esptool.py -c esp32s3 -b 460800 write_flash --flash_mode dio --flash_size 8MB --
 # ES3C28P
 esptool.py -c esp32s3 -b 460800 write_flash --flash_mode dio --flash_size 8MB --flash_freq 80m 0x0 firmware/Area512ES3C28P.bin
 
-# ESP32-2432S028
-esptool.py -c esp32 -b 460800 write_flash --flash_mode dio --flash_size 4MB --flash_freq 40m 0x0 firmware/Area5122432S028.bin
+# ESP32-2432S028R
+esptool.py -c esp32 -b 460800 write_flash --flash_mode dio --flash_size 4MB --flash_freq 40m 0x0 firmware/Area5122432S028R.bin
+
+# ESP32-2432S028Rv2
+esptool.py -c esp32 -b 460800 write_flash --flash_mode dio --flash_size 4MB --flash_freq 40m 0x0 firmware/Area5122432S028Rv2.bin
+
+# ESP32-2432S028Rv3
+esptool.py -c esp32 -b 460800 write_flash --flash_mode dio --flash_size 4MB --flash_freq 40m 0x0 firmware/Area5122432S028Rv3.bin
 ```
 
 - Insert a FAT32-formatted microSD card into the Cardputer (it is used to store app data).
@@ -180,8 +186,17 @@ idf.py -B build/es3c28p flash
 For the ESP32-2432S028:
 
 ```sh
-rake build:2432s028
-idf.py -B build/2432s028 flash
+# ESP32-2432S028R (ILI9341 panel)
+rake build:2432s028r
+idf.py -B build/2432s028r flash
+
+# ESP32-2432S028Rv2 (ILI9341 panel with inverted colors)
+rake build:2432s028rv2
+idf.py -B build/2432s028rv2 flash
+
+# ESP32-2432S028Rv3 (ST7789 panel)
+rake build:2432s028rv3
+idf.py -B build/2432s028rv3 flash
 ```
 
 ## T-Deck Plus Keymap

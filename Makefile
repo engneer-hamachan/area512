@@ -43,7 +43,7 @@ help:
 	@echo "  make compile-home-mpy - recursively compile storage/home/**/*.py and storage_cyd/home/**/*.py to .mpy"
 	@echo "                    (storage/ is the seed copied to the SD card's Area512_data/ on first boot)"
 	@echo "  make flash-firmware   - flash committed firmware/ binaries (no rebuild)"
-	@echo "  make save-firmware    - copy build/, build/v11/, build/tft7789/, build/tft9341/, build/tdeck/, build/es3c28p/ artifacts into firmware/ and docs/firmware/"
+	@echo "  make save-firmware    - copy build/, build/v11/, build/tft7789/, build/tft9341/, build/tdeck/, build/es3c28p/, build/2432s028r/, build/2432s028rv2/, build/2432s028rv3/ artifacts into firmware/ and docs/firmware/"
 	@echo "  make gendb            - regenerate the built-in TI database"
 	@echo "  make gendb-cyd        - generate the CYD TI database (with Touch) into build/cyd/ti_generated"
 	@echo "  make fullclean  - nuke everything: build/, picoruby/build/ (esp32-*, host, repos),"
@@ -78,6 +78,15 @@ define merge_firmware
 	  0x10000 $(1)/Area512.bin
 endef
 
+define merge_2432s028_firmware
+	esptool.py --chip esp32 merge_bin \
+	  --output $(FIRMWARE)/$(2) \
+	  --flash_mode dio --flash_size 4MB --flash_freq 40m \
+	  0x1000 $(1)/bootloader/bootloader.bin \
+	  0x8000 $(1)/partition_table/partition-table.bin \
+	  0x10000 $(1)/Area512.bin
+endef
+
 save-firmware:
 	$(call merge_firmware,$(ROOT)/build,Area512Adv.bin)
 	$(call merge_firmware,$(ROOT)/build/v11,Area512V11.bin)
@@ -85,16 +94,14 @@ save-firmware:
 	$(call merge_firmware,$(ROOT)/build/tft9341,Area512TFT9341.bin)
 	$(call merge_firmware,$(ROOT)/build/tdeck,Area512TDeck.bin)
 	$(call merge_firmware,$(ROOT)/build/es3c28p,Area512ES3C28P.bin)
-	esptool.py --chip esp32 merge_bin \
-	  --output $(FIRMWARE)/Area5122432S028.bin \
-	  --flash_mode dio --flash_size 4MB --flash_freq 40m \
-	  0x1000 $(ROOT)/build/2432s028/bootloader/bootloader.bin \
-	  0x8000 $(ROOT)/build/2432s028/partition_table/partition-table.bin \
-	  0x10000 $(ROOT)/build/2432s028/Area512.bin
+	$(call merge_2432s028_firmware,$(ROOT)/build/2432s028r,Area5122432S028R.bin)
+	$(call merge_2432s028_firmware,$(ROOT)/build/2432s028rv2,Area5122432S028Rv2.bin)
+	$(call merge_2432s028_firmware,$(ROOT)/build/2432s028rv3,Area5122432S028Rv3.bin)
 	cp $(FIRMWARE)/Area512Adv.bin $(FIRMWARE)/Area512V11.bin \
 	  $(FIRMWARE)/Area512TFT7789.bin $(FIRMWARE)/Area512TFT9341.bin \
 	  $(FIRMWARE)/Area512TDeck.bin $(FIRMWARE)/Area512ES3C28P.bin \
-	  $(FIRMWARE)/Area5122432S028.bin $(DOCS_FIRMWARE)/
+	  $(FIRMWARE)/Area5122432S028R.bin $(FIRMWARE)/Area5122432S028Rv2.bin \
+	  $(FIRMWARE)/Area5122432S028Rv3.bin $(DOCS_FIRMWARE)/
 	@echo "firmware/ and docs/firmware/ refreshed from build/"
 
 monitor:
