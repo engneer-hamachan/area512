@@ -25,6 +25,7 @@ int area512_console_getch_block(void);
 int area512_console_getch_timeout(int timeout_ms);
 
 void area512_console_write(const void *buffer, int buffer_byte_count);
+void area512_console_reset_keeping_screen(void);
 void area512_console_reset(void);
 int area512_console_had_output(void);
 void area512_console_wait_key_if_output(void);
@@ -110,20 +111,25 @@ void area512_sprite_push_transparent(void *p, int x, int y, uint32_t transp);
 
 // A quaternary sprite stores 4-bit palette indices and its palette holds the
 // theme colors at these indices. The area512_sprite_ functions draw on it and
-// push it with one of these indices in place of a 0xRRGGBB color.
+// push it with a palette index in place of a 0xRRGGBB color.
 #define AREA512_QUATERNARY_SPRITE_BACKGROUND_COLOR_INDEX 0
 #define AREA512_QUATERNARY_SPRITE_TEXT_COLOR_INDEX 1
 #define AREA512_QUATERNARY_SPRITE_EMPHASIS_COLOR_INDEX 2
 #define AREA512_QUATERNARY_SPRITE_BORDER_COLOR_INDEX 3
 #define AREA512_QUATERNARY_SPRITE_SELECTED_COLOR_INDEX 4
 #define AREA512_QUATERNARY_SPRITE_BOX_COLOR_INDEX 5
-#define AREA512_QUATERNARY_SPRITE_COLOR_COUNT 6
+#define AREA512_QUATERNARY_SPRITE_COLOR_COUNT 16
 
 void *area512_quaternary_sprite_new(int width, int height);
 void *area512_quaternary_sprite_new_with_font_size(
   int width,
   int height,
   int font_size
+);
+void area512_sprite_set_palette_color(
+  void *sprite_handle,
+  uint32_t color_index,
+  uint32_t color
 );
 
 #define AREA512_SCREEN_REGION_ROW_COUNT 32
@@ -261,7 +267,9 @@ int area512_take_next_app(char *path, size_t path_size);
 void area512_cancel_next_app(void);
 
 
-#ifdef AREA512_EXT_DISPLAY
+#if defined(AREA512_CYD)
+#include "../cyd/include/area512_hal.h"
+#elif defined(AREA512_EXT_DISPLAY)
 #include "../captft/include/area512_hal.h"
 #endif
 

@@ -4,6 +4,7 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "esp_bt.h"
 #include "esp_random.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/queue.h"
@@ -120,6 +121,10 @@ struct BondFileRecord {
 } // namespace
 
 static bool s_is_enabled_in_config = false;
+static int s_unconnected_timeout_seconds = 0;
+static TickType_t s_unconnected_since_tick = 0;
+static bool s_is_bluetooth_released = false;
+static SemaphoreHandle_t s_scan_and_release_mutex = NULL;
 static bool s_is_host_synced = false;
 static uint8_t s_own_address_type = 0;
 static uint16_t s_connection_handle = BLE_HS_CONN_HANDLE_NONE;
@@ -155,6 +160,12 @@ static bool
 is_pairing_in_progress(void) {
   return s_pairing_state == AREA512_BLUETOOTH_PAIRING_RUNNING ||
          s_pairing_state == AREA512_BLUETOOTH_PAIRING_WAITING_FOR_PASSKEY_ENTRY;
+}
+
+static bool
+is_keyboard_connected_or_pairing(void) {
+  return s_connection_handle != BLE_HS_CONN_HANDLE_NONE ||
+         is_pairing_in_progress();
 }
 
 static void
@@ -828,6 +839,24 @@ run_host_task(void *) {
 }
 
 static void
+release_bluetooth(void) {
+  if (nimble_port_stop() != 0)
+    return;
+
+  nimble_port_deinit();
+  esp_bt_mem_release(ESP_BT_MODE_BLE);
+
+  vSemaphoreDelete(s_scan_completed_semaphore);
+  s_scan_completed_semaphore = NULL;
+
+  vQueueDelete(s_keyboard_report_queue);
+  s_keyboard_report_queue = NULL;
+
+  s_is_host_synced = false;
+  s_is_bluetooth_released = true;
+}
+
+static void
 read_bond_file(void) {
   char resolved_path[AREA512_PATH_MAX];
 
@@ -879,6 +908,7 @@ void
 area512_bluetooth_load_config(void) {
   char resolved_path[AREA512_PATH_MAX];
   char line[BLUETOOTH_CONFIG_LINE_BYTE_CAPACITY];
+  int timeout_seconds;
 
   if (
     area512_resolve_data_path(
@@ -901,6 +931,8 @@ area512_bluetooth_load_config(void) {
       s_is_enabled_in_config = true;
     else if (strcmp(line, "ble=off") == 0)
       s_is_enabled_in_config = false;
+    else if (sscanf(line, "timeout_sec=%d", &timeout_seconds) == 1)
+      s_unconnected_timeout_seconds = timeout_seconds;
   }
 
   fclose(file);
@@ -912,11 +944,16 @@ area512_bluetooth_start_if_enabled(void) {
     return;
 
   s_scan_completed_semaphore = xSemaphoreCreateBinary();
+  s_scan_and_release_mutex = xSemaphoreCreateMutex();
 
   s_keyboard_report_queue =
     xQueueCreate(KEYBOARD_REPORT_QUEUE_LENGTH, KEYBOARD_REPORT_BYTE_SIZE);
 
-  if (s_scan_completed_semaphore == NULL || s_keyboard_report_queue == NULL)
+  if (
+    s_scan_completed_semaphore == NULL ||
+    s_scan_and_release_mutex == NULL ||
+    s_keyboard_report_queue == NULL
+  )
     return;
 
   if (nimble_port_init() != ESP_OK)
@@ -938,7 +975,36 @@ area512_bluetooth_start_if_enabled(void) {
 
   ble_store_config_init();
   read_bond_file();
+  s_unconnected_since_tick = xTaskGetTickCount();
   nimble_port_freertos_init(run_host_task);
+}
+
+void
+area512_bluetooth_release_if_unconnected_timed_out(void) {
+  TickType_t current_tick = xTaskGetTickCount();
+
+  if (!s_is_host_synced || s_unconnected_timeout_seconds <= 0)
+    return;
+
+  if (is_keyboard_connected_or_pairing()) {
+    s_unconnected_since_tick = current_tick;
+
+    return;
+  }
+
+  if (
+    current_tick - s_unconnected_since_tick <
+    (TickType_t)s_unconnected_timeout_seconds * configTICK_RATE_HZ
+  )
+    return;
+
+  if (xSemaphoreTake(s_scan_and_release_mutex, 0) != pdTRUE)
+    return;
+
+  if (!is_keyboard_connected_or_pairing())
+    release_bluetooth();
+
+  xSemaphoreGive(s_scan_and_release_mutex);
 }
 
 bool
@@ -1014,6 +1080,14 @@ int
 area512_bluetooth_scan_keyboards(void) {
   struct ble_gap_disc_params scan_parameters = {};
 
+  xSemaphoreTake(s_scan_and_release_mutex, portMAX_DELAY);
+
+  if (s_is_bluetooth_released) {
+    xSemaphoreGive(s_scan_and_release_mutex);
+
+    return -1;
+  }
+
   s_pairing_state = AREA512_BLUETOOTH_PAIRING_RUNNING;
   s_pairing_failure_message[0] = '\0';
   s_found_keyboard_count = 0;
@@ -1035,10 +1109,14 @@ area512_bluetooth_scan_keyboards(void) {
       handle_scan_event,
       NULL
     ) != 0
-  )
+  ) {
+    xSemaphoreGive(s_scan_and_release_mutex);
+
     return -1;
+  }
 
   xSemaphoreTake(s_scan_completed_semaphore, portMAX_DELAY);
+  xSemaphoreGive(s_scan_and_release_mutex);
 
   return s_found_keyboard_count;
 }
@@ -1077,6 +1155,9 @@ area512_bluetooth_start_pairing(int found_keyboard_index) {
 void
 area512_bluetooth_cancel_pairing(void) {
   s_pairing_state = AREA512_BLUETOOTH_PAIRING_INACTIVE;
+
+  if (s_is_bluetooth_released)
+    return;
 
   if (s_connection_handle != BLE_HS_CONN_HANDLE_NONE) {
     disconnect_keyboard();

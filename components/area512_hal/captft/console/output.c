@@ -222,7 +222,7 @@ area512_console_write(const void *buffer, int buffer_byte_count) {
 }
 
 void
-area512_console_reset(void) {
+area512_console_reset_keeping_screen(void) {
   for (int row_index = 0; row_index < CONSOLE_ROW_CAPACITY; row_index++)
     clear_row(row_index);
 
@@ -230,6 +230,11 @@ area512_console_reset(void) {
   s_had_output = 0;
   s_character_total_byte_count = 0;
   s_character_filled_byte_count = 0;
+}
+
+void
+area512_console_reset(void) {
+  area512_console_reset_keeping_screen();
 
   area512_gfx_fill_screen(area512_theme_background_color());
 }
