@@ -29,7 +29,7 @@ FMT_FILES := $(shell find $(ROOT)/main $(ROOT)/components \
 	-not -path '*/M5Unified/*' \
 	-not -path '*/managed_components/*')
 
-.PHONY: build flash monitor clean light-clean light-clean-tft fullclean compile-home-mrb compile-home-mpy flash-firmware save-firmware gendb gendb-cyd format format-check run-emulator convert help
+.PHONY: build flash monitor clean light-clean light-clean-tft fullclean compile-home-mrb compile-home-mpy flash-firmware save-firmware all-bin gendb gendb-cyd format format-check run-emulator convert help
 
 help:
 	@echo "Targets:"
@@ -44,6 +44,7 @@ help:
 	@echo "                    (storage/ is the seed copied to the SD card's Area512_data/ on first boot)"
 	@echo "  make flash-firmware   - flash committed firmware/ binaries (no rebuild)"
 	@echo "  make save-firmware    - copy build/, build/v11/, build/tft7789/, build/tft9341/, build/tdeck/, build/es3c28p/, build/2432s028r/, build/2432s028rv2/, build/2432s028rv3/ artifacts into firmware/ and docs/firmware/"
+	@echo "  make all-bin          - rake build every board, then make save-firmware"
 	@echo "  make gendb            - regenerate the built-in TI database"
 	@echo "  make gendb-cyd        - generate the CYD TI database (with Touch) into build/cyd/ti_generated"
 	@echo "  make fullclean  - nuke everything: build/, picoruby/build/ (esp32-*, host, repos),"
@@ -103,6 +104,11 @@ save-firmware:
 	  $(FIRMWARE)/Area5122432S028R.bin $(FIRMWARE)/Area5122432S028Rv2.bin \
 	  $(FIRMWARE)/Area5122432S028Rv3.bin $(DOCS_FIRMWARE)/
 	@echo "firmware/ and docs/firmware/ refreshed from build/"
+
+all-bin:
+	rake build build:v1.1 build:tft7789 build:tft9341 build:tdeck build:es3c28p \
+	  build:2432s028r build:2432s028rv2 build:2432s028rv3
+	$(MAKE) save-firmware
 
 monitor:
 	idf.py monitor
