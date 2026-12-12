@@ -97,6 +97,10 @@ esptool.py -c esp32 -b 460800 write_flash --flash_mode dio --flash_size 4MB --fl
 esptool.py -c esp32 -b 460800 write_flash --flash_mode dio --flash_size 4MB --flash_freq 40m 0x0 firmware/Area5122432S028Rv3.bin
 ```
 
+> [!NOTE]
+> CYD (ESP32-2432S028R/Rv2/Rv3) and ES3C28P are still under development.
+> See the [CYD/ES3C28P guide](CYD.md) for installation and touch calibration.
+
 - Insert a FAT32-formatted microSD card into the Cardputer (it is used to store app data).
 
 See the [installation guide](https://engneer-hamachan.github.io/area512/install.html) for firmware downloads and setup details.

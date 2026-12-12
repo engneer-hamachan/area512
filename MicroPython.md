@@ -23,13 +23,13 @@ Controls the device display.
 - `Display.subwindow(x, y, width, height)` places a subwindow outside the
   window, in window coordinates, and `Display.push_subwindow(sprite)` draws a
   `Sprite` or `QuaternarySprite` there. Taps on it come from `Touch.read()`
-  with window coordinates outside the window. Available only in the ES3C28P
+  with window coordinates outside the window. Available only in the CYD/ES3C28P
   firmware.
 - `Display.move_window(left, top)` moves the window to (`left`, `top`) in
   screen pixels, `top` being its position while the software keyboard is
   closed. The window's border is drawn there, and the app draws its inside
   again. `Display.read_window_top_without_soft_keyboard()` returns that
-  `top`. Available only in the ES3C28P firmware.
+  `top`. Available only in the CYD/ES3C28P firmware.
 
 `width()` and `height()` report the area the app draws on. On the 320x240
 display builds the filer runs each app in a 240x135 window, so they report
@@ -176,7 +176,7 @@ Controls the text console used while a Python file is compiled or executed.
 ## Touch
 
 Reads the touch panel and shows the software keyboard. Available only in the
-ES3C28P firmware.
+CYD/ES3C28P firmware.
 
 - `Touch.read()` returns `None` or `(kind, x, y)`. `kind` is `"TAP"`, `"DRAG"`
   or `"RELEASE"`, and `x`, `y` are window coordinates. A finger lifted without
