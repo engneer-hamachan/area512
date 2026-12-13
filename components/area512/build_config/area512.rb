@@ -113,6 +113,8 @@ MRuby::CrossBuild.new(build_name) do |conf|
 
   if ENV['AREA512_CYD'] == 'ON'
     conf.gem gemdir: File.expand_path('../mrbgems/picoruby-area512-touch', __dir__)
+  else
+    conf.gem gemdir: File.expand_path('../mrbgems/picoruby-area512-keyboard', __dir__)
   end
 
   # Dot image format (.a5d) and its native (C) editor, launched from the filer.

@@ -1,3 +1,4 @@
+#include "area512_hal.h"
 #include "console_internal.h"
 #include "tdeck_keymap.h"
 
@@ -161,6 +162,41 @@ keyboard_init(void) {
   return ok && stopped;
 }
 
+static bool
+is_alt_key_pressed(const uint8_t *keys) {
+  return (keys[0] & (1 << 4)) != 0;
+}
+
+static bool
+is_shift_key_pressed(const uint8_t *keys) {
+  return (keys[1] & (1 << 6)) != 0 || (keys[2] & (1 << 3)) != 0;
+}
+
+static bool
+is_symbol_key_pressed(const uint8_t *keys) {
+  return (keys[0] & (1 << 2)) != 0;
+}
+
+bool
+area512_is_keyboard_key_pressed(const char *key_name) {
+  if (strcmp(key_name, "alt") == 0)
+    return is_alt_key_pressed(s_tdeck_key_down);
+
+  if (strcmp(key_name, "shift") == 0)
+    return is_shift_key_pressed(s_tdeck_key_down);
+
+  if (strcmp(key_name, "sym") == 0)
+    return is_symbol_key_pressed(s_tdeck_key_down);
+
+  int column;
+  int row;
+
+  if (!tdeck_keymap_find_key_position(key_name, &column, &row))
+    return false;
+
+  return (s_tdeck_key_down[column] & (1 << row)) != 0;
+}
+
 static void
 tdeck_handle_key(
   int column,
@@ -220,10 +256,9 @@ keyboard_poll(void) {
     }
   }
 
-  bool is_alt_pressed = (keys[0] & (1 << 4)) != 0;
-  bool is_shift_pressed =
-    (keys[1] & (1 << 6)) != 0 || (keys[2] & (1 << 3)) != 0;
-  bool is_symbol_pressed = (keys[0] & (1 << 2)) != 0;
+  bool is_alt_pressed = is_alt_key_pressed(keys);
+  bool is_shift_pressed = is_shift_key_pressed(keys);
+  bool is_symbol_pressed = is_symbol_key_pressed(keys);
 
   if (
     s_tdeck_repeat_column >= 0 &&

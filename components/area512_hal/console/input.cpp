@@ -7,6 +7,7 @@
 // the linker resolves these across components.
 extern "C" bool picorb_hal_stdin_push(uint8_t character);
 extern "C" int picorb_hal_getchar(void);
+extern "C" int picorb_hal_read_available(void);
 
 static bool s_keyboard_ready = false;
 
@@ -24,6 +25,11 @@ void
 area512_console_stdin_push_bytes(const char *bytes) {
   while (*bytes)
     picorb_hal_stdin_push((uint8_t)*bytes++);
+}
+
+bool
+area512_console_has_stdin_byte(void) {
+  return picorb_hal_read_available() != 0;
 }
 
 extern "C" void

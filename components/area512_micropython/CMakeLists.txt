@@ -35,9 +35,12 @@ list(
 )
 
 set(AREA512_MICROPYTHON_TOUCH_SOURCE "")
+set(AREA512_MICROPYTHON_KEYBOARD_SOURCE "")
 
 if(AREA512_CYD)
   set(AREA512_MICROPYTHON_TOUCH_SOURCE modules/area512_micropython_touch.c)
+else()
+  set(AREA512_MICROPYTHON_KEYBOARD_SOURCE modules/area512_micropython_keyboard.c)
 endif()
 
 file(
@@ -65,6 +68,7 @@ idf_component_register(
     modules/area512_micropython_rng.c
     modules/area512_micropython_area512.c
     ${AREA512_MICROPYTHON_TOUCH_SOURCE}
+    ${AREA512_MICROPYTHON_KEYBOARD_SOURCE}
     ${MICROPYTHON_EMBED_SOURCE_PATHS}
   INCLUDE_DIRS
     .
@@ -118,6 +122,7 @@ add_custom_command(
     ${COMPONENT_DIR}/modules/area512_micropython_rng.c
     ${COMPONENT_DIR}/modules/area512_micropython_area512.c
     ${COMPONENT_DIR}/modules/area512_micropython_touch.c
+    ${COMPONENT_DIR}/modules/area512_micropython_keyboard.c
   COMMENT "Generate MicroPython embed sources"
   VERBATIM
 )

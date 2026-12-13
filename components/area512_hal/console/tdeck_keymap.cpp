@@ -134,6 +134,19 @@ tdeck_keymap_contains_key(int column, int row) {
 }
 
 bool
+tdeck_keymap_find_key_position(const char *key_name, int *column, int *row) {
+  const Key *key = find_key_by_name(key_name);
+
+  if (key == nullptr)
+    return false;
+
+  *column = key->column;
+  *row = key->row;
+
+  return true;
+}
+
+bool
 tdeck_keymap_lookup_output(
   int column,
   int row,

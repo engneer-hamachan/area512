@@ -1,6 +1,7 @@
 // Cardputer onboard keyboard: scans the selected keyboard matrix, applies
 // modifier/Fn/Ctrl mapping and auto-repeat, and runs a romaji->kana IME.
 // Decoded bytes are pushed into the console stdin queue.
+#include "area512_hal.h"
 #include "console_internal.h"
 
 #include <M5Unified.hpp>
@@ -743,6 +744,10 @@ cardputer_update_repeat(void) {
     return;
   }
 
+  if (area512_console_has_stdin_byte()) {
+    return;
+  }
+
   cardputer_handle_key(s_cardputer_repeat_code, true);
 
   s_cardputer_repeat_next_tick =
@@ -766,6 +771,56 @@ cardputer_reset_local_state(void) {
   s_cardputer_opt = false;
   s_cardputer_alt = false;
   cardputer_clear_repeat_state();
+}
+
+static const char *
+find_special_key_name(CardputerKeyKind kind) {
+  switch (kind) {
+  case CardputerKeyKind::Shift:
+    return "shift";
+  case CardputerKeyKind::Fn:
+    return "fn";
+  case CardputerKeyKind::Ctrl:
+    return "ctrl";
+  case CardputerKeyKind::Opt:
+    return "opt";
+  case CardputerKeyKind::Alt:
+    return "alt";
+  case CardputerKeyKind::Enter:
+    return "enter";
+  case CardputerKeyKind::Tab:
+    return "tab";
+  case CardputerKeyKind::Backspace:
+    return "backspace";
+  case CardputerKeyKind::Space:
+    return "space";
+  default:
+    return nullptr;
+  }
+}
+
+static bool
+is_key_named(CardputerKey key, const char *key_name) {
+  if (key.kind == CardputerKeyKind::Char) {
+    return key_name[0] == key.character && key_name[1] == '\0';
+  }
+
+  const char *special_key_name = find_special_key_name(key.kind);
+
+  return special_key_name != nullptr &&
+         strcmp(special_key_name, key_name) == 0;
+}
+
+bool
+area512_is_keyboard_key_pressed(const char *key_name) {
+  for (uint8_t code = 1; code <= TCA8418_KEY_CODE_MASK; ++code) {
+    if (s_cardputer_key_down[code] &&
+        is_key_named(cardputer_lookup_key(code), key_name)) {
+      return true;
+    }
+  }
+
+  return false;
 }
 
 #if defined(AREA512_CARDPUTER_V11)
