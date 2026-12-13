@@ -33,6 +33,8 @@ int area512_console_cursor_row_index(void);
 int area512_console_row_height(void);
 int area512_console_font_size(void);
 
+bool area512_is_keyboard_key_pressed(const char *key_name);
+
 int area512_metrics_battery_percent(void);
 int area512_metrics_dram_used_pct(void);
 int area512_metrics_stack_used_pct(void);

@@ -4,6 +4,7 @@
 
 bool area512_console_stdin_push(uint8_t character);
 void area512_console_stdin_push_bytes(const char *bytes);
+bool area512_console_has_stdin_byte(void);
 void area512_console_feed_ime(uint8_t byte);
 void area512_console_flush_ime(void);
 void area512_console_toggle_ime(void);

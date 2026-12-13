@@ -48,8 +48,13 @@ extern const struct _mp_obj_type_t area512_micropython_area512_type;
 extern const struct _mp_obj_type_t area512_micropython_touch_type;
 #define AREA512_MICROPYTHON_TOUCH_BUILTIN                                      \
   {MP_ROM_QSTR(MP_QSTR_Touch), MP_ROM_PTR(&area512_micropython_touch_type)},
+#define AREA512_MICROPYTHON_KEYBOARD_BUILTIN
 #else
 #define AREA512_MICROPYTHON_TOUCH_BUILTIN
+extern const struct _mp_obj_type_t area512_micropython_keyboard_type;
+#define AREA512_MICROPYTHON_KEYBOARD_BUILTIN                                   \
+  {MP_ROM_QSTR(MP_QSTR_Keyboard),                                              \
+   MP_ROM_PTR(&area512_micropython_keyboard_type)},
 #endif
 extern const struct _mp_obj_fun_builtin_fixed_t
   area512_micropython_sleep_seconds_callable;
@@ -89,4 +94,5 @@ extern const struct _mp_obj_fun_builtin_fixed_t
      MP_ROM_PTR(&area512_micropython_sleep_seconds_callable)},                 \
     {MP_ROM_QSTR(MP_QSTR_sleep_ms),                                            \
      MP_ROM_PTR(&area512_micropython_sleep_milliseconds_callable)},            \
-    AREA512_MICROPYTHON_TOUCH_BUILTIN
+    AREA512_MICROPYTHON_TOUCH_BUILTIN                                          \
+    AREA512_MICROPYTHON_KEYBOARD_BUILTIN
